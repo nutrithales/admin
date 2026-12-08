@@ -64,10 +64,10 @@ export default function WeeklyShoppingClient({ plan, storageScope }: { plan: Pac
     <style>{`@media print { .shopping-controls { display:none!important; } .shopping-list { display:block!important; } main { background:white!important; } }`}</style>
     <div className="mx-auto max-w-3xl">
       <header className="shopping-controls mb-6"><Link href="/paciente" className="inline-flex items-center gap-2 text-sm font-bold"><ArrowLeft size={16} /> Área do paciente</Link>
-        <div className="mt-6 flex items-center gap-3"><span className="rounded-2xl bg-[#19DD7F] p-3"><ShoppingBasket /></span><div><p className="text-xs font-bold uppercase tracking-widest text-[#54715F]">Sua semana organizada</p><h1 className="text-2xl font-black sm:text-3xl">Lista de compras</h1></div></div>
-        <p className="mt-3 text-sm leading-6 text-[#54715F]">Escolha uma opção por refeição para os sete dias. As porções do seu plano são somadas automaticamente para uma pessoa.</p>
-        <p className="mt-2 text-xs text-[#54715F]">Escolhas salvas neste navegador, separadas por paciente e plano.</p>
-        <div className="mt-5 grid grid-cols-2 gap-2">{(["menu", "list"] as const).map(t => <button key={t} onClick={() => setTab(t)} className={`${button} ${tab === t ? "!border-[#19DD7F] !bg-[#19DD7F]" : ""}`}>{t === "menu" ? "1. Montar semana" : "2. Lista de compras"}</button>)}</div>
+        <div className="mt-6 flex items-center gap-3"><span className="rounded-2xl bg-[#19DD7F] p-3"><ShoppingBasket /></span><div><h1 className="text-2xl font-black sm:text-3xl">Lista de compras</h1></div></div>
+        <p className="mt-3 text-sm leading-6 text-[#54715F]">Escolha o que vai comer em cada dia. A lista soma as porções das refeições escolhidas.</p>
+        <p className="mt-2 text-xs text-[#54715F]">Suas escolhas ficam salvas neste navegador.</p>
+        <div className="mt-5 grid grid-cols-2 gap-2">{(["menu", "list"] as const).map(t => <button key={t} onClick={() => setTab(t)} className={`${button} ${tab === t ? "!border-[#19DD7F] !bg-[#19DD7F]" : ""}`}>{t === "menu" ? "Montar semana" : "Ver a lista"}</button>)}</div>
       </header>
       {message && <p role="status" className="shopping-controls mb-4 rounded-xl bg-[#E0F6E8] p-3 text-sm">{message}</p>}
       {tab === "menu" && <section className="shopping-controls">

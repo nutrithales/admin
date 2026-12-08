@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
+  Activity,
   Bolt,
   BookOpen,
   CalendarDays,
@@ -68,6 +69,7 @@ export default async function PacienteDashboardPage() {
     { data: ultimoCheckin },
     { data: preConsulta },
     { data: paginas },
+    { data: avaliacao },
     { count: bibliotecaAtiva },
   ] = await Promise.all([
     sb.from("pacientes").select("nome,plano,consultas_incluidas,consultas_realizadas_iniciais,treino_liberado").eq("auth_id", user.id).maybeSingle(),
@@ -78,6 +80,7 @@ export default async function PacienteDashboardPage() {
     sb.from("checkins").select("semana,status,respondido_em").eq("auth_id", user.id).order("semana", { ascending: false }).limit(1).maybeSingle(),
     sb.from("formularios_pre_consulta").select("id,status,solicitado_em").eq("auth_id", user.id).eq("status", "pendente").order("solicitado_em", { ascending: false }).limit(1).maybeSingle(),
     sb.from("paginas_paciente").select("titulo,url_pagina,icone,ordem").eq("user_id", user.id).eq("ativo", true).order("ordem", { ascending: true }),
+    supabase.rpc("ultima_avaliacao_paciente"),
     sb.from("biblioteca").select("id", { count: "exact", head: true }).eq("ativo", true),
   ]);
 
@@ -97,8 +100,14 @@ export default async function PacienteDashboardPage() {
   const totalRealizadas = Math.max(0, Number(consultasRealizadas || 0) + consultasIniciais);
   const progresso = consultasIncluidas ? Math.min(100, Math.round((totalRealizadas / consultasIncluidas) * 100)) : 0;
 
-  // Shopping is a standard feature now; omit the older per-patient shortcut.
-  const paginasAtivas = (paginas || []).filter((pagina: { url_pagina?: string | null }) => pagina.url_pagina?.replace(/\/+$/, "") !== "/paciente/lista-de-compras");
+  const temAvaliacao = avaliacao !== null && typeof avaliacao === "object" && !Array.isArray(avaliacao) && typeof avaliacao.data === "string";
+  const dataAvaliacao = temAvaliacao
+    ? new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(avaliacao.data as string))
+    : null;
+  const paginasAtivas = (paginas || []).filter((pagina: { url_pagina?: string | null }) => {
+    const caminho = pagina.url_pagina?.replace(/\/+$/, "");
+    return caminho !== "/paciente/lista-de-compras" && caminho !== "/paciente/avaliacao-fisica";
+  });
   const termosDeTreino = ["treino", "hiit", "muscula", "alongamento", "mobilidade", "corrida"];
   const temTreinoEspecifico = paginasAtivas.some((pagina: any) => {
     const titulo = String(pagina?.titulo || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -124,6 +133,15 @@ export default async function PacienteDashboardPage() {
       status: plano ? "Monte sua semana" : "Aguardando plano",
       external: false,
     },
+    ...(dataAvaliacao ? [{
+      key: "avaliacao-fisica",
+      href: "/paciente/avaliacao-fisica",
+      icon: <Activity className="size-[18px]" />,
+      title: "Avaliação física",
+      active: true,
+      status: dataAvaliacao,
+      external: false,
+    }] : []),
     ...(temTreinoEspecifico
       ? []
       : [{
@@ -174,7 +192,7 @@ export default async function PacienteDashboardPage() {
       icon: pagina.icone === "sparkles" ? <Sparkles className="size-[18px]" /> : <FileText className="size-[18px]" />,
       title: pagina.titulo || "Material",
       active: Boolean(pagina.url_pagina),
-      status: pagina.icone === "sparkles" ? "Rotina guiada" : "Material",
+      status: pagina.url_pagina === "/paciente/diario" ? "Registrar refeições" : pagina.icone === "sparkles" ? "Rotina guiada" : "Material",
       external: Boolean(pagina.url_pagina?.startsWith("http")),
     })),
   ];

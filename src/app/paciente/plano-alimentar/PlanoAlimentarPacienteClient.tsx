@@ -178,8 +178,7 @@ export function PlanoAlimentarPacienteClient({ plano }: { plano: PacientePlanoDa
                       aria-pressed={item.numero === opcaoAtiva}
                       className={`min-h-12 shrink-0 snap-start rounded-2xl border px-3.5 py-2 text-left transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${item.numero === opcaoAtiva ? "border-ink-deep bg-ink-deep text-white shadow-dark" : "border-border bg-white text-ink hover:border-brand/40"}`}
                     >
-                      <span className="block text-sm font-black">Opção {item.numero}</span>
-                      {item.nome && <span className={`mt-0.5 block max-w-[210px] truncate text-[11px] font-semibold ${item.numero === opcaoAtiva ? "text-white/65" : "text-muted"}`}>{item.nome}</span>}
+                      <span className="block max-w-[220px] whitespace-normal text-sm font-bold">{item.nome || `Opção ${item.numero}`}</span>
                     </button>
                   ))}
                 </div>
@@ -272,14 +271,14 @@ export function PlanoAlimentarPacienteClient({ plano }: { plano: PacientePlanoDa
               })}
 
               <div className="rounded-[18px] border border-brand/25 bg-brand-light/70 p-3.5 sm:p-4">
-                <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.12em] text-brand-dark sm:text-xs"><Lightbulb className="size-4" /> Dica desta opção</p>
-                <p className="mt-2 text-sm leading-5 text-ink sm:leading-6">{dicaDaOpcao(refeicao.nome, opcao.nome)}</p>
+                <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.12em] text-brand-dark sm:text-xs"><Lightbulb className="size-4" /> {opcao.observacoes ? "Como preparar" : "Dica de preparo"}</p>
+                <p className="mt-2 text-sm leading-5 text-ink sm:leading-6">{opcao.observacoes || dicaDaOpcao(refeicao.nome, opcao.nome)}</p>
               </div>
 
-              {(opcao.observacoes || refeicao.observacoes) && (
+              {refeicao.observacoes && refeicao.observacoes !== opcao.observacoes && (
                 <div className="rounded-[18px] border border-border bg-white p-3.5 sm:p-4">
-                  <p className="text-[11px] font-black uppercase tracking-[0.12em] text-muted sm:text-xs">Observação da refeição</p>
-                  <p className="mt-2 whitespace-pre-line text-sm leading-5 text-ink sm:leading-6">{opcao.observacoes || refeicao.observacoes}</p>
+                  <p className="text-[11px] font-black uppercase tracking-[0.12em] text-muted sm:text-xs">Na rotina</p>
+                  <p className="mt-2 whitespace-pre-line text-sm leading-5 text-ink sm:leading-6">{refeicao.observacoes}</p>
                 </div>
               )}
             </div>

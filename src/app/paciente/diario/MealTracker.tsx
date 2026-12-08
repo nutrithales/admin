@@ -93,13 +93,13 @@ export default function MealTracker({ patientId, config, initialRecords, readOnl
       {!readOnly && <Link href="/paciente" className="text-sm font-semibold text-emerald-800">Voltar à área do paciente</Link>}
       <header>
         <h1 className="text-2xl font-bold text-emerald-950">{readOnly ? "Histórico alimentar" : "Acompanhamento alimentar"}</h1>
-        <p className="mt-1 text-sm text-slate-600">Registre como foram as refeições. Se fez algo diferente, você pode contar o que comeu.</p>
+        <p className="mt-1 text-sm text-slate-600">Marque suas refeições do dia. Se mudou o que estava no plano, conte o que comeu.</p>
       </header>
       <div className="rounded-2xl bg-emerald-50 p-4">
         <p className="text-sm font-semibold text-emerald-900">{currentWeekEnd < today ? "Nota da semana" : "Nota parcial"} · {label(week[0])} a {label(currentWeekEnd)}</p>
         <p className="text-3xl font-bold text-emerald-950">{score}{recorded.length > 0 && <span className="text-base"> / 10</span>}</p>
-        <p className="mt-1 text-sm text-slate-700">{checked} checks em {recorded.length} refeições registradas · {recorded.length} de {maxEntries} registros possíveis até esta data</p>
-        <p className="mt-1 text-xs text-slate-600">A nota é calculada a partir das refeições registradas. Os espaços em branco ficam pendentes.</p>
+        <p className="mt-1 text-sm text-slate-700">{checked} checks em {recorded.length} refeições registradas · {maxEntries - recorded.length} pendentes</p>
+        <p className="mt-1 text-xs text-slate-600">Só as refeições marcadas entram na nota.</p>
       </div>
       <label className="block text-sm font-semibold">
         Dia do registro
@@ -139,7 +139,7 @@ export default function MealTracker({ patientId, config, initialRecords, readOnl
       </div>
       {!readOnly && <button type="button" disabled={busy || !dirty} onClick={() => void save()}
         className="rounded-xl bg-emerald-800 px-5 py-2.5 font-semibold text-white disabled:opacity-50">Salvar dia</button>}
-      <p role="status" className="text-sm text-slate-700">{message || (dirty ? "Salve para mudar de dia." : "")}</p>
+      <p role="status" className="text-sm text-slate-700">{message || (dirty ? "Salve o registro antes de escolher outro dia." : "")}</p>
     </section>
   );
 }
