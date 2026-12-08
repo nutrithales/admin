@@ -29,6 +29,11 @@ export default async function AvaliacaoFisicaPage() {
     { name: "IMC", value: data.imc, unit: "kg/m²" },
     { name: "Cintura/quadril", value: data.rcq, unit: "" },
   ];
+  const composition = [
+    { name: "Massa magra", value: data.massa_magra_kg },
+    { name: "Massa gorda", value: data.massa_gorda_kg, pct: data.gordura_pct },
+    { name: "Água corporal estimada", value: data.agua_kg, pct: data.agua_pct },
+  ].filter(({ value }) => typeof value === "number");
   const measures = [
     ["Tórax", data.torax_cm], ["Cintura", data.cintura_cm], ["Quadril", data.quadril_cm],
     ["Braço direito", data.braco_dir_cm], ["Braço esquerdo", data.braco_esq_cm],
@@ -55,6 +60,18 @@ export default async function AvaliacaoFisicaPage() {
       {typeof data.resumo === "string" && data.resumo.trim() && <section className="rounded-3xl bg-white p-5 sm:p-7">
         <h2 className="font-semibold">Resumo da avaliação</h2>
         <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{data.resumo}</p>
+      </section>}
+      {!!composition.length && <section className="rounded-3xl bg-white p-5 sm:p-7">
+        <h2 className="font-semibold">Composição corporal</h2>
+        <dl className="mt-3 divide-y divide-emerald-950/10">
+          {composition.map(({ name, value, pct }) => typeof value === "number" && (
+            <div key={name} className="flex items-center justify-between gap-3 py-3 text-sm">
+              <dt>{name}</dt>
+              <dd className="text-right font-semibold tabular-nums">{numeric.format(value)} kg{typeof pct === "number" && <span className="block text-xs font-normal">{numeric.format(pct)}% do peso</span>}</dd>
+            </div>
+          ))}
+        </dl>
+        {typeof data.agua_kg === "number" && <p className="mt-2 text-xs text-slate-600">A água faz parte da massa magra.</p>}
       </section>}
       {!!recordedMeasures.length && <section className="rounded-3xl bg-white p-5 sm:p-7">
         <h2 className="font-semibold">Medidas corporais</h2>
