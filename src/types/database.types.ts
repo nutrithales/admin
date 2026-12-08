@@ -1730,6 +1730,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ultima_avaliacao_paciente: {
+        Args: Record<never, never>;
+        Returns: Json;
+      };
+
       is_admin: { Args: never; Returns: boolean }
     }
     Enums: {

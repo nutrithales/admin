@@ -1,0 +1,71 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata = { title: "Avaliação física | Nutri Thales Rosa" };
+
+const numeric = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+const dateLabel = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: "America/Sao_Paulo", dateStyle: "long",
+});
+
+export default async function AvaliacaoFisicaPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/paciente/login");
+
+  const { data, error } = await supabase.rpc("ultima_avaliacao_paciente");
+  if (error) {
+    return <main className="mx-auto max-w-xl space-y-4 p-6">
+      <Link href="/paciente">Voltar à área do paciente</Link>
+      <h1 className="text-xl font-semibold">Avaliação física</h1>
+      <p>Não foi possível carregar sua avaliação agora. Tente novamente em instantes.</p>
+    </main>;
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data) || typeof data.data !== "string") redirect("/paciente");
+
+  const indicators = [
+    { name: "Peso", value: data.peso_kg, unit: "kg" },
+    { name: "IMC", value: data.imc, unit: "kg/m²" },
+    { name: "Cintura/quadril", value: data.rcq, unit: "" },
+  ];
+  const measures = [
+    ["Tórax", data.torax_cm], ["Cintura", data.cintura_cm], ["Quadril", data.quadril_cm],
+    ["Braço direito", data.braco_dir_cm], ["Braço esquerdo", data.braco_esq_cm],
+    ["Coxa direita", data.coxa_dir_cm], ["Coxa esquerda", data.coxa_esq_cm],
+    ["Panturrilha direita", data.panturrilha_dir_cm], ["Panturrilha esquerda", data.panturrilha_esq_cm],
+  ] as const;
+  const recordedMeasures = measures.filter(([, value]) => typeof value === "number");
+
+  return <main className="min-h-screen bg-[#EEF2EF] px-4 py-6 text-[#16241C] sm:py-10">
+    <div className="mx-auto max-w-xl space-y-5">
+      <Link href="/paciente" className="text-sm font-semibold text-emerald-900 underline underline-offset-4">Voltar à área do paciente</Link>
+      <header className="rounded-3xl bg-[#0E1A14] p-5 text-white sm:p-7">
+        <h1 className="text-2xl font-bold">Avaliação física</h1>
+        <p className="mt-1 text-sm text-white/80">{dateLabel.format(new Date(data.data))}</p>
+        <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {indicators.map(({ name, value, unit }) => typeof value === "number" && (
+            <div key={name} className="rounded-2xl bg-white/10 p-3">
+              <dt className="text-xs text-white/80">{name}</dt>
+              <dd className="mt-1 text-xl font-semibold">{numeric.format(value)}{unit && <span className="text-xs"> {unit}</span>}</dd>
+            </div>
+          ))}
+        </dl>
+      </header>
+      {typeof data.resumo === "string" && data.resumo.trim() && <section className="rounded-3xl bg-white p-5 sm:p-7">
+        <h2 className="font-semibold">Resumo da avaliação</h2>
+        <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{data.resumo}</p>
+      </section>}
+      {!!recordedMeasures.length && <section className="rounded-3xl bg-white p-5 sm:p-7">
+        <h2 className="font-semibold">Medidas corporais</h2>
+        <dl className="mt-2 divide-y divide-emerald-950/10">
+          {recordedMeasures.map(([name, value]) => typeof value === "number" && (
+            <div key={name} className="flex items-center justify-between gap-3 py-3 text-sm">
+              <dt>{name}</dt><dd className="font-semibold tabular-nums">{numeric.format(value)} cm</dd>
+            </div>
+          ))}
+        </dl>
+      </section>}
+    </div>
+  </main>;
+}
