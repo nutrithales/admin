@@ -18,8 +18,7 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { getPlanoAlimentarPacienteAtual } from "@/services/paciente-plano.queries";
 import { PatientProfileMenu } from "./logout-button";
-
-const BRAND_LOGO = "https://www.nutrithales.com.br/assets/logo-thales.png";
+import { BRAND_LOGO_DATA_URI } from "@/lib/brand-logo";
 
 export const metadata = {
   title: "Área do Paciente | Nutri Thales Rosa",
@@ -203,14 +202,14 @@ export default async function PacienteDashboardPage() {
     <main className="min-h-screen bg-[#EEF2EF] sm:px-4 sm:py-8">
       <div className="mx-auto min-h-screen w-full max-w-[500px] bg-[#F8FAF8] pb-[calc(22px+env(safe-area-inset-bottom))] sm:min-h-0 sm:overflow-hidden sm:rounded-[32px] sm:border sm:border-black/[0.055] sm:shadow-[0_30px_90px_rgba(14,26,20,0.12)]">
         <header className="flex items-center justify-between px-5 pt-[calc(13px+env(safe-area-inset-top))] sm:pt-6">
-          <img src={BRAND_LOGO} alt="Nutri Thales Rosa" className="h-auto w-[74px] object-contain" />
+          <img src={BRAND_LOGO_DATA_URI} alt="Nutri Thales Rosa" className="h-auto w-[74px] object-contain" />
           <PatientProfileMenu initial={primeiroNome.charAt(0).toUpperCase()} />
         </header>
 
         <div className="px-5">
           <section className="pb-0.5 pt-5">
             <h1 className="text-[31px] font-black leading-[0.98] tracking-[-0.043em] text-[#101713]">Olá, {primeiroNome}</h1>
-            <p className="mt-1.5 max-w-[330px] text-[12px] leading-5 text-[#748078]">Acompanhe seu plano, próximos passos e materiais em um só lugar.</p>
+            <p className="mt-1.5 max-w-[330px] text-[12px] leading-5 font-medium text-[#536259]">Acompanhe seu plano, próximos passos e materiais em um só lugar.</p>
           </section>
 
           <section className="mt-3.5 overflow-hidden rounded-[22px] bg-[#0E1A14] text-white shadow-[0_14px_30px_rgba(14,26,20,0.13)]">
@@ -230,7 +229,7 @@ export default async function PacienteDashboardPage() {
                   <div className="mt-3.5 h-1.5 overflow-hidden rounded-full bg-white/10">
                     <div className="h-full rounded-full bg-[#19DD7F]" style={{ width: `${progresso}%` }} />
                   </div>
-                  <p className="mt-1.5 text-[10px] text-white/48">{Math.min(totalRealizadas, consultasIncluidas)} de {consultasIncluidas} consultas realizadas</p>
+                  <p className="mt-1.5 text-[10px] font-medium text-white/75">{Math.min(totalRealizadas, consultasIncluidas)} de {consultasIncluidas} consultas realizadas</p>
                 </>
               ) : null}
             </div>
@@ -241,11 +240,11 @@ export default async function PacienteDashboardPage() {
                   <CalendarDays className="size-[16px]" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[9px] font-black uppercase tracking-[0.11em] text-white/44">Próxima consulta</p>
+                  <p className="text-[9px] font-black uppercase tracking-[0.11em] text-white/75">Próxima consulta</p>
                   {proximaConsulta && consultaFormatada ? (
                     <>
                       <p className="mt-0.5 text-[13px] font-black leading-5 text-white">{consultaFormatada}</p>
-                      {consultaMeta ? <p className="mt-0.5 text-[10px] text-white/45">{consultaMeta}</p> : null}
+                      {consultaMeta ? <p className="mt-0.5 text-[10px] font-medium text-white/75">{consultaMeta}</p> : null}
                     </>
                   ) : (
                     <p className="mt-0.5 text-[12px] font-bold text-white/72">Nenhuma consulta futura agendada</p>

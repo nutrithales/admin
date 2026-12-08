@@ -93,18 +93,18 @@ export default function MealTracker({ patientId, config, initialRecords, readOnl
       {!readOnly && <Link href="/paciente" className="text-sm font-semibold text-emerald-800">Voltar à área do paciente</Link>}
       <header>
         <h1 className="text-2xl font-bold text-emerald-950">{readOnly ? "Histórico alimentar" : "Acompanhamento alimentar"}</h1>
-        <p className="mt-1 text-sm text-slate-600">Marque suas refeições do dia. Se mudou o que estava no plano, conte o que comeu.</p>
+        <p className="mt-1 text-sm font-medium text-slate-700">Marque suas refeições do dia. Se mudou o que estava no plano, conte o que comeu.</p>
       </header>
       <div className="rounded-2xl bg-emerald-50 p-4">
         <p className="text-sm font-semibold text-emerald-900">{currentWeekEnd < today ? "Nota da semana" : "Nota parcial"} · {label(week[0])} a {label(currentWeekEnd)}</p>
         <p className="text-3xl font-bold text-emerald-950">{score}{recorded.length > 0 && <span className="text-base"> / 10</span>}</p>
         <p className="mt-1 text-sm text-slate-700">{checked} checks em {recorded.length} refeições registradas · {maxEntries - recorded.length} pendentes</p>
-        <p className="mt-1 text-xs text-slate-600">Só as refeições marcadas entram na nota.</p>
+        <p className="mt-1 text-xs font-medium text-slate-700">Só as refeições marcadas entram na nota.</p>
       </div>
       <label className="block text-sm font-semibold">
         Dia do registro
-        <input type="date" value={day} min={config.inicio} max={today} disabled={busy || dirty}
-          onChange={event => void selectDay(event.target.value)} className="ml-3 rounded-lg border border-slate-300 px-2 py-1.5" />
+        <input type="date" lang="pt-BR" value={day} min={config.inicio} max={today} disabled={busy || dirty}
+          onChange={event => void selectDay(event.target.value)} className="ml-3 min-h-11 rounded-lg border border-slate-300 px-2 py-1.5" />
       </label>
       <div className="grid grid-cols-7 gap-1" aria-label="Dias da semana">
         {week.map(date => <button key={date} type="button" disabled={date < config.inicio || date > today || busy || dirty}
@@ -126,7 +126,7 @@ export default function MealTracker({ patientId, config, initialRecords, readOnl
                 {([["check", "Check"], ["different", "Não check"]] as const).map(([status, text]) =>
                   <button key={status} type="button" aria-pressed={entry?.status === status}
                     onClick={() => change(meal.id, { status, note: status === "different" ? entry?.note ?? "" : "" })}
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold aria-pressed:border-emerald-600 aria-pressed:bg-emerald-100">{text}</button>)}
+                    className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold aria-pressed:border-emerald-600 aria-pressed:bg-emerald-100">{text}</button>)}
               </div>
               {entry?.status === "different" && <label className="mt-3 block text-sm">
                 O que você comeu de diferente? <span className="text-slate-500">(opcional)</span>
@@ -138,7 +138,7 @@ export default function MealTracker({ patientId, config, initialRecords, readOnl
         })}
       </div>
       {!readOnly && <button type="button" disabled={busy || !dirty} onClick={() => void save()}
-        className="rounded-xl bg-emerald-800 px-5 py-2.5 font-semibold text-white disabled:opacity-50">Salvar dia</button>}
+        className="min-h-11 w-full rounded-xl bg-emerald-800 px-5 py-2.5 font-semibold text-white sm:w-auto disabled:opacity-50">Salvar dia</button>}
       <p role="status" className="text-sm text-slate-700">{message || (dirty ? "Salve o registro antes de escolher outro dia." : "")}</p>
     </section>
   );

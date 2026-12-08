@@ -18,7 +18,7 @@ export default async function AvaliacaoFisicaPage() {
   if (error) {
     return <main className="mx-auto max-w-xl space-y-4 p-6">
       <Link href="/paciente">Voltar à área do paciente</Link>
-      <h1 className="text-xl font-semibold">Avaliação física</h1>
+      <h1 className="text-lg font-bold sm:text-xl">Avaliação física</h1>
       <p>Não foi possível carregar sua avaliação agora. Tente novamente em instantes.</p>
     </main>;
   }
@@ -48,18 +48,18 @@ export default async function AvaliacaoFisicaPage() {
       <header className="rounded-3xl bg-[#0E1A14] p-5 text-white sm:p-7">
         <h1 className="text-2xl font-bold">Avaliação física</h1>
         <p className="mt-1 text-sm text-white/80">{dateLabel.format(new Date(data.data))}</p>
-        <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <dl className="mt-5 grid grid-cols-3 gap-1.5 sm:gap-2">
           {indicators.map(({ name, value, unit }) => typeof value === "number" && (
-            <div key={name} className="rounded-2xl bg-white/10 p-3">
-              <dt className="text-xs text-white/80">{name}</dt>
-              <dd className="mt-1 text-xl font-semibold">{numeric.format(value)}{unit && <span className="text-xs"> {unit}</span>}</dd>
+            <div key={name} className="min-w-0 rounded-xl bg-white/10 p-2 sm:p-3">
+              <dt className="text-xs font-medium text-white/90">{name}</dt>
+              <dd className="mt-1 text-lg font-bold sm:text-xl">{numeric.format(value)}{unit && <span className="text-xs"> {unit}</span>}</dd>
             </div>
           ))}
         </dl>
       </header>
       {typeof data.resumo === "string" && data.resumo.trim() && <section className="rounded-3xl bg-white p-5 sm:p-7">
         <h2 className="font-semibold">Resumo da avaliação</h2>
-        <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{data.resumo}</p>
+        <p className="mt-2 whitespace-pre-wrap text-sm font-medium leading-relaxed">{data.resumo}</p>
       </section>}
       {!!composition.length && <section className="rounded-3xl bg-white p-5 sm:p-7">
         <h2 className="font-semibold">Composição corporal</h2>
