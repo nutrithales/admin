@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import MealTracker from "./MealTracker";
+import { isTracker } from "./tracker-config";
 import DiaryDashboardClient from "./DiaryDashboardClient";
 
 export const metadata = { title: "Diário alimentar | Nutri Thales Rosa" };
@@ -25,6 +27,10 @@ export default async function PacienteDiarioPage() {
   ]);
 
   if (!config) redirect("/paciente");
+
+  if (isTracker(config.meal_data)) {
+    return <MealTracker patientId={paciente.id} config={config.meal_data} initialRecords={registros || []} />;
+  }
 
   return (
     <DiaryDashboardClient

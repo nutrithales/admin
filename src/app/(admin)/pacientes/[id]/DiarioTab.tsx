@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BookOpen, CheckCircle2, RefreshCw, ToggleLeft, ToggleRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
+import MealTracker from "@/app/paciente/diario/MealTracker";
+import { isTracker } from "@/app/paciente/diario/tracker-config";
 import { Card, CardContent } from "@/components/ui/Card";
 
 type Config = { id: string; titulo: string; targets: any; meal_data: any; ativo: boolean };
@@ -19,17 +21,20 @@ export function DiarioTab({ pacienteId, authId }: { pacienteId: string; authId: 
   const [enabled, setEnabled] = useState(false);
   const [config, setConfig] = useState<Config | null>(null);
   const [records, setRecords] = useState(0);
+  const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [{ data: patient }, { data: cfg }, { count }] = await Promise.all([
+    const [{ data: patient }, { data: cfg }, { count }, { data: rows }] = await Promise.all([
       supabase.from("pacientes").select("diario_liberado").eq("id", pacienteId).maybeSingle(),
       supabase.from("diario_configuracoes").select("id,titulo,targets,meal_data,ativo").eq("paciente_id", pacienteId).maybeSingle(),
       supabase.from("diario_registros").select("id", { count: "exact", head: true }).eq("paciente_id", pacienteId),
+      supabase.from("diario_registros").select("data,dados").eq("paciente_id", pacienteId).order("data", { ascending: false }).limit(14),
     ]);
+    setHistory(rows ?? []);
     setEnabled(Boolean(patient?.diario_liberado));
     setConfig(cfg || null);
     setRecords(Number(count || 0));
@@ -122,6 +127,8 @@ export function DiarioTab({ pacienteId, authId }: { pacienteId: string; authId: 
   }
 
   if (loading) return <Card><CardContent className="py-8 text-sm text-muted">Carregando Diário…</CardContent></Card>;
+
+  if (isTracker(config?.meal_data)) return <div className="space-y-4"><Button type="button" onClick={toggle} loading={busy}>{enabled ? "Desativar acompanhamento" : "Liberar acompanhamento"}</Button>{message && <p role="status">{message}</p>}<MealTracker key={pacienteId} patientId={pacienteId} config={config!.meal_data} initialRecords={history} readOnly /></div>;
 
   const mealCount = config?.meal_data ? Object.keys(config.meal_data).length : 0;
   return <div className="space-y-4">

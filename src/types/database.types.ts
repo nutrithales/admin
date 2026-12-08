@@ -470,6 +470,29 @@ export type Database = {
         }
         Relationships: []
       }
+      diario_registros: {
+        Row: {
+          id: string;
+          paciente_id: string;
+          data: string;
+          dados: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          paciente_id: string;
+          data: string;
+          dados?: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          dados?: Json;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       diario: {
         Row: {
           created_at: string
